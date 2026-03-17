@@ -226,10 +226,12 @@ class ServiceConfig:
 
         # Tracker validation
         if self.tracker.kind == "linear":
-            if not self.tracker.api_key:
-                errors.append("tracker.api_key is required for Linear (set LINEAR_API_KEY or in workflow)")
-            if not self.tracker.project_slug:
-                errors.append("tracker.project_slug is required for Linear")
+            # If Linear API key is missing, automatically fall back to local mock mode.
+            if self.tracker.api_key:
+                if not self.tracker.project_slug:
+                    errors.append("tracker.project_slug is required for Linear")
+            elif self.tracker.local_issues_file and not Path(self.tracker.local_issues_file).exists():
+                errors.append(f"tracker.local_issues_file not found: {self.tracker.local_issues_file}")
         elif self.tracker.kind in {"local", "mock"}:
             if self.tracker.local_issues_file and not Path(self.tracker.local_issues_file).exists():
                 errors.append(f"tracker.local_issues_file not found: {self.tracker.local_issues_file}")

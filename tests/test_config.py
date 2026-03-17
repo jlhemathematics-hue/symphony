@@ -55,14 +55,27 @@ def test_config_env_resolution():
 
 
 def test_config_validation():
-    """Test configuration validation."""
-    # Missing required fields for linear tracker
+    """Linear mode falls back to local mode when API key is missing."""
     config = ServiceConfig({})
     errors = config.validate()
 
-    assert len(errors) >= 1
-    assert any("api_key" in e.lower() for e in errors)
-    assert any("project_slug" in e.lower() for e in errors)
+    assert len(errors) == 0
+
+
+def test_config_linear_requires_project_slug_when_api_key_present():
+    """Linear tracker requires project_slug only when api_key is configured."""
+    raw = {
+        "tracker": {
+            "kind": "linear",
+            "api_key": "test-key",
+        }
+    }
+
+    config = ServiceConfig(raw)
+    errors = config.validate()
+
+    assert len(errors) == 1
+    assert "project_slug" in errors[0]
 
 
 def test_config_validation_with_values():

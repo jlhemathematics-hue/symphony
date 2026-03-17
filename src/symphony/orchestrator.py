@@ -84,11 +84,20 @@ class Orchestrator:
 
         # Initialize tracker client based on configured kind
         if self.config.tracker.kind == "linear":
-            self._client = LinearClient(
-                api_key=self.config.tracker.api_key or "",
-                endpoint=self.config.tracker.endpoint,
-                project_slug=self.config.tracker.project_slug,
-            )
+            if self.config.tracker.api_key:
+                self._client = LinearClient(
+                    api_key=self.config.tracker.api_key,
+                    endpoint=self.config.tracker.endpoint,
+                    project_slug=self.config.tracker.project_slug,
+                )
+            else:
+                logger.warning(
+                    "LINEAR_API_KEY is not set; falling back to local mock tracker mode",
+                )
+                self._client = LocalTrackerClient(
+                    issues_file=self.config.tracker.local_issues_file,
+                    issues=self.config.tracker.local_issues,
+                )
         elif self.config.tracker.kind in {"local", "mock"}:
             self._client = LocalTrackerClient(
                 issues_file=self.config.tracker.local_issues_file,
